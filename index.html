@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exponentials in Physics - Interactive Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-navy: #0a1628;
+            --royal-blue: #1e3a8a;
+            --electric-cyan: #06b6d4;
+            --warm-amber: #f59e0b;
+            --soft-cream: #fef3c7;
+            --chart-bg: #172554;
+            --grid-line: rgba(6, 182, 212, 0.15);
+            --highlight-glow: rgba(245, 158, 11, 0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, var(--deep-navy) 0%, #1a1f3a 50%, var(--royal-blue) 100%);
+            color: var(--soft-cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 3rem 2rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--electric-cyan), var(--warm-amber), transparent);
+            animation: shimmer 3s linear infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--electric-cyan), var(--warm-amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeSlideDown 0.8s ease-out;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: var(--soft-cream);
+            opacity: 0.8;
+            font-weight: 400;
+            animation: fadeSlideDown 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .intro {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(23, 37, 84, 0.5);
+            border-left: 4px solid var(--electric-cyan);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            animation: fadeSlideDown 0.8s ease-out 0.4s both;
+        }
+        
+        .intro h2 {
+            color: var(--warm-amber);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+        
+        .intro p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 0.8rem;
+        }
+        
+        .function-display {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(6, 182, 212, 0.1);
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--electric-cyan);
+            text-align: center;
+            color: var(--electric-cyan);
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 3rem 0 2rem;
+            flex-wrap: wrap;
+            padding: 0 2rem;
+        }
+        
+        .tab {
+            background: rgba(30, 58, 138, 0.3);
+            border: 2px solid transparent;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .tab:hover::before {
+            left: 100%;
+        }
+        
+        .tab:hover {
+            border-color: var(--electric-cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--highlight-glow);
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, var(--royal-blue), var(--chart-bg));
+            border-color: var(--warm-amber);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+        
+        .content-panel {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .content-panel.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .control-section {
+            background: rgba(23, 37, 84, 0.6);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--grid-line);
+            backdrop-filter: blur(10px);
+        }
+        
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .control-item label {
+            font-weight: 600;
+            color: var(--electric-cyan);
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .value-display {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--warm-amber);
+            font-size: 0.95rem;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, var(--royal-blue), var(--electric-cyan));
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--warm-amber);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+            transition: all 0.2s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.8);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--warm-amber);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+        
+        .canvas-container {
+            background: var(--chart-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 2px solid var(--grid-line);
+            box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        canvas {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            cursor: crosshair;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(245, 158, 11, 0.1));
+            border-left: 4px solid var(--warm-amber);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .info-box h3 {
+            color: var(--electric-cyan);
+            margin-bottom: 0.8rem;
+            font-size: 1.4rem;
+        }
+        
+        .info-box p {
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .stat-card {
+            background: rgba(30, 58, 138, 0.4);
+            border: 1px solid var(--electric-cyan);
+            border-radius: 8px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--highlight-glow);
+            border-color: var(--warm-amber);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--soft-cream);
+            opacity: 0.8;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--warm-amber);
+        }
+        
+        .equation {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(10, 22, 40, 0.6);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--electric-cyan);
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+        
+        .equation-title {
+            color: var(--warm-amber);
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        
+        .equation-text {
+            color: var(--electric-cyan);
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--royal-blue), var(--electric-cyan));
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px var(--highlight-glow);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            canvas {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Exponentials in Physics</h1>
+        <p class="subtitle">Interactive exploration of e<sup>x</sup> across IB Physics contexts</p>
+    </div>
+    
+    <div class="intro">
+        <h2>The Exponential Function</h2>
+        <p>The exponential function e<sup>x</sup> appears throughout physics whenever we have a <strong>constant probability per unit</strong> (time, distance, energy). It's the mathematical signature of processes where the rate of change is proportional to the current value.</p>
+        <div class="function-display">
+            f(x) = A·e<sup>λx</sup> where e ≈ 2.71828...
+        </div>
+        <p>This tool explores four key IB Physics contexts where exponentials govern behavior: radioactive decay, photon attenuation, terminal velocity, and the Boltzmann distribution.</p>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" data-panel="decay">Radioactive Decay</div>
+        <div class="tab" data-panel="attenuation">Photon Attenuation</div>
+        <div class="tab" data-panel="terminal">Terminal Velocity</div>
+        <div class="tab" data-panel="boltzmann">Boltzmann Distribution</div>
+    </div>
+    
+    <!-- Radioactive Decay Panel -->
+    <div class="content-panel active" id="decay">
+        <div class="control-section">
+            <h2>Radioactive Decay Simulator</h2>
+            <div class="equation">
+                <div class="equation-title">Decay Law</div>
+                <div class="equation-text">
+                    N(t) = N₀·e<sup>-λt</sup><br>
+                    where λ is the decay constant, t₁/₂ = ln(2)/λ
+                </div>
+            </div>
+            
+            <div class="control-grid">
+                <div class="control-item">
+                    <label>
+                        Initial Nuclei (N₀)
+                        <span class="value-display" id="n0-value">1000</span>
+                    </label>
+                    <input type="range" id="n0-slider" min="100" max="10000" step="100" value="1000">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Decay Constant (λ)
+                        <span class="value-display" id="lambda-value">0.105 /interval</span>
+                    </label>
+                    <input type="range" id="lambda-slider" min="0.01" max="0.5" step="0.01" value="0.105">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Time Range
+                        <span class="value-display" id="time-range-value">20 intervals</span>
+                    </label>
+                    <input type="range" id="time-range-slider" min="10" max="100" step="5" value="20">
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Half-Life</div>
+                    <div class="stat-value" id="half-life">6.60</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Remaining at t₁/₂</div>
+                    <div class="stat-value" id="at-halflife">500</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Activity at t=0</div>
+                    <div class="stat-value" id="activity-0">105</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Final Remaining</div>
+                    <div class="stat-value" id="final-remaining">135</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="decay-canvas"></canvas>
+        </div>
+        
+        <div class="info-box">
+            <h3>Physics Insight</h3>
+            <p>Each radioactive nucleus has a <strong>constant probability per unit time</strong> of decaying. This leads to exponential decay because dN/dt = -λN. The half-life is independent of the initial population—it takes the same time to go from 1000 to 500 as from 500 to 250.</p>
+            <p>The activity (decays per unit time) A = λN also decays exponentially. Notice that the exponential never reaches zero—there's always a vanishingly small probability of nuclei remaining.</p>
+        </div>
+    </div>
+    
+    <!-- Photon Attenuation Panel -->
+    <div class="content-panel" id="attenuation">
+        <div class="control-section">
+            <h2>X-ray/Gamma-ray Attenuation</h2>
+            <div class="equation">
+                <div class="equation-title">Beer-Lambert Law</div>
+                <div class="equation-text">
+                    I(x) = I₀·e<sup>-μx</sup><br>
+                    where μ is the linear attenuation coefficient (cm⁻¹)
+                </div>
+            </div>
+            
+            <div class="control-grid">
+                <div class="control-item">
+                    <label>
+                        Initial Photons (I₀)
+                        <span class="value-display" id="i0-value">1000</span>
+                    </label>
+                    <input type="range" id="i0-slider" min="100" max="10000" step="100" value="1000">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Attenuation Coef. (μ)
+                        <span class="value-display" id="mu-value">0.51 cm⁻¹</span>
+                    </label>
+                    <input type="range" id="mu-slider" min="0.1" max="5.0" step="0.1" value="0.51">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Material Thickness
+                        <span class="value-display" id="thickness-value">10 cm</span>
+                    </label>
+                    <input type="range" id="thickness-slider" min="1" max="30" step="1" value="10">
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Half-Value Layer</div>
+                    <div class="stat-value" id="hvl">1.36 cm</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Mean Free Path</div>
+                    <div class="stat-value" id="mfp">1.96 cm</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Transmission</div>
+                    <div class="stat-value" id="transmission">0.6%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Absorbed</div>
+                    <div class="stat-value" id="absorbed">99.4%</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="attenuation-canvas"></canvas>
+        </div>
+        
+        <div class="info-box">
+            <h3>Physics Insight</h3>
+            <p>Photons have a <strong>constant probability per unit distance</strong> of being absorbed through photoelectric effect, Compton scattering, or pair production. The linear attenuation coefficient μ depends on photon energy and material—lead has high μ for X-rays, making it an effective shield.</p>
+            <p>The <strong>half-value layer (HVL)</strong> is the thickness needed to reduce intensity by half: HVL = ln(2)/μ. The <strong>mean free path</strong> 1/μ is the average distance a photon travels before interaction. Like radioactive decay, no shield provides 100% attenuation.</p>
+            <p><em>Extension:</em> Interstellar dust attenuates starlight similarly, making distant stars appear dimmer and redder.</p>
+        </div>
+    </div>
+    
+    <!-- Terminal Velocity Panel -->
+    <div class="content-panel" id="terminal">
+        <div class="control-section">
+            <h2>Terminal Velocity & Drag</h2>
+            <div class="equation">
+                <div class="equation-title">Velocity with Drag</div>
+                <div class="equation-text">
+                    v(t) = v_term·(1 - e<sup>-t/τ</sup>)<br>
+                    where τ = m/b is the time constant, v_term = mg/b
+                </div>
+            </div>
+            
+            <div class="control-grid">
+                <div class="control-item">
+                    <label>
+                        Mass (kg)
+                        <span class="value-display" id="mass-value">5.0 kg</span>
+                    </label>
+                    <input type="range" id="mass-slider" min="0.1" max="20" step="0.1" value="5.0">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Drag Coefficient (b)
+                        <span class="value-display" id="drag-value">2.0 kg/s</span>
+                    </label>
+                    <input type="range" id="drag-slider" min="0.1" max="10" step="0.1" value="2.0">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Time Range
+                        <span class="value-display" id="time-terminal-value">10 s</span>
+                    </label>
+                    <input type="range" id="time-terminal-slider" min="5" max="30" step="1" value="10">
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Terminal Velocity</div>
+                    <div class="stat-value" id="v-term">24.5 m/s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Time Constant τ</div>
+                    <div class="stat-value" id="tau">2.50 s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">63% of v_term at</div>
+                    <div class="stat-value" id="time-63">2.50 s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">95% of v_term at</div>
+                    <div class="stat-value" id="time-95">7.49 s</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="terminal-canvas"></canvas>
+        </div>
+        
+        <div class="info-box">
+            <h3>Physics Insight</h3>
+            <p>When an object falls through a fluid, drag force F_drag = bv opposes motion. The net force is mg - bv, leading to the differential equation: m(dv/dt) = mg - bv. This has an exponential solution approaching terminal velocity.</p>
+            <p>This is an <strong>"exponential approach"</strong> rather than decay: v(t) = v_term(1 - e<sup>-t/τ</sup>). The object asymptotically approaches v_term = mg/b where drag balances weight. The time constant τ = m/b determines how quickly equilibrium is reached—heavier objects or lower drag take longer.</p>
+            <p>At t = τ, the object reaches 63.2% of terminal velocity. At t = 5τ, it's effectively (99.3%) at terminal velocity.</p>
+        </div>
+    </div>
+    
+    <!-- Boltzmann Distribution Panel -->
+    <div class="content-panel" id="boltzmann">
+        <div class="control-section">
+            <h2>Maxwell-Boltzmann Distribution</h2>
+            <div class="equation">
+                <div class="equation-title">Energy Distribution</div>
+                <div class="equation-text">
+                    n(E) ∝ √E · e<sup>-E/kT</sup><br>
+                    Probability of energy E at temperature T
+                </div>
+            </div>
+            
+            <div class="control-grid">
+                <div class="control-item">
+                    <label>
+                        Temperature (K)
+                        <span class="value-display" id="temp-value">300 K</span>
+                    </label>
+                    <input type="range" id="temp-slider" min="100" max="1000" step="10" value="300">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Energy Range (kT)
+                        <span class="value-display" id="energy-range-value">5 kT</span>
+                    </label>
+                    <input type="range" id="energy-range-slider" min="3" max="10" step="0.5" value="5">
+                </div>
+                <div class="control-item">
+                    <label>
+                        Particle Type
+                        <span class="value-display" id="particle-type-value">O₂</span>
+                    </label>
+                    <select id="particle-select" style="width: 100%; padding: 0.5rem; background: var(--royal-blue); color: var(--soft-cream); border: 1px solid var(--electric-cyan); border-radius: 6px;">
+                        <option value="2">H₂ (m=2u)</option>
+                        <option value="4">He (m=4u)</option>
+                        <option value="28">N₂ (m=28u)</option>
+                        <option value="32" selected>O₂ (m=32u)</option>
+                        <option value="40">Ar (m=40u)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Most Probable v</div>
+                    <div class="stat-value" id="v-mode">395 m/s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Mean v</div>
+                    <div class="stat-value" id="v-mean">445 m/s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">RMS v</div>
+                    <div class="stat-value" id="v-rms">483 m/s</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">kT (10⁻²¹ J)</div>
+                    <div class="stat-value" id="kt-value">4.14</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <canvas id="boltzmann-canvas"></canvas>
+        </div>
+        
+        <div class="info-box">
+            <h3>Physics Insight</h3>
+            <p>The Boltzmann distribution describes how energy is distributed among particles in thermal equilibrium. The exponential factor e<sup>-E/kT</sup> represents the <strong>probability of finding a particle with energy E</strong> at temperature T.</p>
+            <p>Higher energy states are exponentially less probable. This explains why chemical reactions proceed faster at higher temperatures—more particles have sufficient activation energy. The √E factor comes from the density of quantum states.</p>
+            <p>Three characteristic speeds emerge: the <strong>most probable speed</strong> (peak), <strong>mean speed</strong> (average), and <strong>root-mean-square speed</strong> √⟨v²⟩ (relevant for kinetic energy). As temperature increases, the distribution shifts right and flattens—more high-energy particles.</p>
+            <p><em>Key insight:</em> The exponential decay at high energies means extreme velocities are extraordinarily rare, explaining why gases don't spontaneously escape Earth's atmosphere (most molecules lack escape velocity).</p>
+        </div>
+    </div>
+    
+    <script>
+        const k_B = 1.380649e-23; // Boltzmann constant (J/K)
+        const u = 1.66054e-27; // atomic mass unit (kg)
+        const g = 9.81; // m/s²
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.panel).classList.add('active');
+                updateAllCharts();
+            });
+        });
+        
+        // Decay Panel
+        const decayCanvas = document.getElementById('decay-canvas');
+        const decayCtx = decayCanvas.getContext('2d');
+        
+        function updateDecay() {
+            const N0 = parseFloat(document.getElementById('n0-slider').value);
+            const lambda = parseFloat(document.getElementById('lambda-slider').value);
+            const timeRange = parseFloat(document.getElementById('time-range-slider').value);
+            
+            document.getElementById('n0-value').textContent = N0;
+            document.getElementById('lambda-value').textContent = lambda.toFixed(3) + ' /interval';
+            document.getElementById('time-range-value').textContent = timeRange + ' intervals';
+            
+            const halfLife = Math.log(2) / lambda;
+            const atHalfLife = N0 * 0.5;
+            const activity0 = lambda * N0;
+            const finalRemaining = N0 * Math.exp(-lambda * timeRange);
+            
+            document.getElementById('half-life').textContent = halfLife.toFixed(2);
+            document.getElementById('at-halflife').textContent = atHalfLife.toFixed(0);
+            document.getElementById('activity-0').textContent = activity0.toFixed(1);
+            document.getElementById('final-remaining').textContent = finalRemaining.toFixed(0);
+            
+            drawDecayChart(N0, lambda, timeRange, halfLife);
+        }
+        
+        function drawDecayChart(N0, lambda, timeRange, halfLife) {
+            const width = decayCanvas.width = decayCanvas.clientWidth;
+            const height = decayCanvas.height = decayCanvas.clientHeight;
+            
+            decayCtx.clearRect(0, 0, width, height);
+            
+            const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+            
+            // Grid
+            decayCtx.strokeStyle = 'rgba(6, 182, 212, 0.1)';
+            decayCtx.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                const y = margin.top + (chartHeight * i / 10);
+                decayCtx.beginPath();
+                decayCtx.moveTo(margin.left, y);
+                decayCtx.lineTo(width - margin.right, y);
+                decayCtx.stroke();
+            }
+            for (let i = 0; i <= 10; i++) {
+                const x = margin.left + (chartWidth * i / 10);
+                decayCtx.beginPath();
+                decayCtx.moveTo(x, margin.top);
+                decayCtx.lineTo(x, height - margin.bottom);
+                decayCtx.stroke();
+            }
+            
+            // Axes
+            decayCtx.strokeStyle = '#06b6d4';
+            decayCtx.lineWidth = 2;
+            decayCtx.beginPath();
+            decayCtx.moveTo(margin.left, margin.top);
+            decayCtx.lineTo(margin.left, height - margin.bottom);
+            decayCtx.lineTo(width - margin.right, height - margin.bottom);
+            decayCtx.stroke();
+            
+            // Labels
+            decayCtx.fillStyle = '#fef3c7';
+            decayCtx.font = '14px JetBrains Mono';
+            decayCtx.textAlign = 'center';
+            decayCtx.fillText('Time (intervals)', width / 2, height - 20);
+            
+            decayCtx.save();
+            decayCtx.translate(20, height / 2);
+            decayCtx.rotate(-Math.PI / 2);
+            decayCtx.fillText('Number of Nuclei Remaining', 0, 0);
+            decayCtx.restore();
+            
+            // Y-axis labels
+            decayCtx.textAlign = 'right';
+            decayCtx.textBaseline = 'middle';
+            for (let i = 0; i <= 5; i++) {
+                const y = margin.top + (chartHeight * (5 - i) / 5);
+                const value = (N0 * i / 5).toFixed(0);
+                decayCtx.fillText(value, margin.left - 10, y);
+            }
+            
+            // X-axis labels
+            decayCtx.textAlign = 'center';
+            decayCtx.textBaseline = 'top';
+            for (let i = 0; i <= 5; i++) {
+                const x = margin.left + (chartWidth * i / 5);
+                const value = (timeRange * i / 5).toFixed(1);
+                decayCtx.fillText(value, x, height - margin.bottom + 10);
+            }
+            
+            // Draw decay curve
+            decayCtx.strokeStyle = '#f59e0b';
+            decayCtx.lineWidth = 3;
+            decayCtx.beginPath();
+            
+            for (let i = 0; i <= 200; i++) {
+                const t = (timeRange * i) / 200;
+                const N = N0 * Math.exp(-lambda * t);
+                const x = margin.left + (chartWidth * t / timeRange);
+                const y = margin.top + chartHeight * (1 - N / N0);
+                
+                if (i === 0) {
+                    decayCtx.moveTo(x, y);
+                } else {
+                    decayCtx.lineTo(x, y);
+                }
+            }
+            decayCtx.stroke();
+            
+            // Draw half-life marker
+            if (halfLife <= timeRange) {
+                const x = margin.left + (chartWidth * halfLife / timeRange);
+                decayCtx.strokeStyle = '#06b6d4';
+                decayCtx.lineWidth = 2;
+                decayCtx.setLineDash([5, 5]);
+                decayCtx.beginPath();
+                decayCtx.moveTo(x, margin.top);
+                decayCtx.lineTo(x, height - margin.bottom);
+                decayCtx.stroke();
+                
+                const y50 = margin.top + chartHeight * 0.5;
+                decayCtx.beginPath();
+                decayCtx.moveTo(margin.left, y50);
+                decayCtx.lineTo(x, y50);
+                decayCtx.stroke();
+                decayCtx.setLineDash([]);
+                
+                // Label
+                decayCtx.fillStyle = '#06b6d4';
+                decayCtx.font = '12px JetBrains Mono';
+                decayCtx.textAlign = 'left';
+                decayCtx.fillText('t₁/₂', x + 5, margin.top + 10);
+            }
+        }
+        
+        // Attenuation Panel
+        const attenuationCanvas = document.getElementById('attenuation-canvas');
+        const attenuationCtx = attenuationCanvas.getContext('2d');
+        
+        function updateAttenuation() {
+            const I0 = parseFloat(document.getElementById('i0-slider').value);
+            const mu = parseFloat(document.getElementById('mu-slider').value);
+            const thickness = parseFloat(document.getElementById('thickness-slider').value);
+            
+            document.getElementById('i0-value').textContent = I0;
+            document.getElementById('mu-value').textContent = mu.toFixed(2) + ' cm⁻¹';
+            document.getElementById('thickness-value').textContent = thickness + ' cm';
+            
+            const hvl = Math.log(2) / mu;
+            const mfp = 1 / mu;
+            const finalIntensity = I0 * Math.exp(-mu * thickness);
+            const transmission = (finalIntensity / I0) * 100;
+            const absorbed = 100 - transmission;
+            
+            document.getElementById('hvl').textContent = hvl.toFixed(2) + ' cm';
+            document.getElementById('mfp').textContent = mfp.toFixed(2) + ' cm';
+            document.getElementById('transmission').textContent = transmission.toFixed(1) + '%';
+            document.getElementById('absorbed').textContent = absorbed.toFixed(1) + '%';
+            
+            drawAttenuationChart(I0, mu, thickness, hvl);
+        }
+        
+        function drawAttenuationChart(I0, mu, thickness, hvl) {
+            const width = attenuationCanvas.width = attenuationCanvas.clientWidth;
+            const height = attenuationCanvas.height = attenuationCanvas.clientHeight;
+            
+            attenuationCtx.clearRect(0, 0, width, height);
+            
+            const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+            
+            // Grid
+            attenuationCtx.strokeStyle = 'rgba(6, 182, 212, 0.1)';
+            attenuationCtx.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                const y = margin.top + (chartHeight * i / 10);
+                attenuationCtx.beginPath();
+                attenuationCtx.moveTo(margin.left, y);
+                attenuationCtx.lineTo(width - margin.right, y);
+                attenuationCtx.stroke();
+            }
+            for (let i = 0; i <= 10; i++) {
+                const x = margin.left + (chartWidth * i / 10);
+                attenuationCtx.beginPath();
+                attenuationCtx.moveTo(x, margin.top);
+                attenuationCtx.lineTo(x, height - margin.bottom);
+                attenuationCtx.stroke();
+            }
+            
+            // Axes
+            attenuationCtx.strokeStyle = '#06b6d4';
+            attenuationCtx.lineWidth = 2;
+            attenuationCtx.beginPath();
+            attenuationCtx.moveTo(margin.left, margin.top);
+            attenuationCtx.lineTo(margin.left, height - margin.bottom);
+            attenuationCtx.lineTo(width - margin.right, height - margin.bottom);
+            attenuationCtx.stroke();
+            
+            // Labels
+            attenuationCtx.fillStyle = '#fef3c7';
+            attenuationCtx.font = '14px JetBrains Mono';
+            attenuationCtx.textAlign = 'center';
+            attenuationCtx.fillText('Distance through Material (cm)', width / 2, height - 20);
+            
+            attenuationCtx.save();
+            attenuationCtx.translate(20, height / 2);
+            attenuationCtx.rotate(-Math.PI / 2);
+            attenuationCtx.fillText('Photon Intensity', 0, 0);
+            attenuationCtx.restore();
+            
+            // Y-axis labels
+            attenuationCtx.textAlign = 'right';
+            attenuationCtx.textBaseline = 'middle';
+            for (let i = 0; i <= 5; i++) {
+                const y = margin.top + (chartHeight * (5 - i) / 5);
+                const value = (I0 * i / 5).toFixed(0);
+                attenuationCtx.fillText(value, margin.left - 10, y);
+            }
+            
+            // X-axis labels
+            attenuationCtx.textAlign = 'center';
+            attenuationCtx.textBaseline = 'top';
+            for (let i = 0; i <= 5; i++) {
+                const x = margin.left + (chartWidth * i / 5);
+                const value = (thickness * i / 5).toFixed(1);
+                attenuationCtx.fillText(value, x, height - margin.bottom + 10);
+            }
+            
+            // Draw attenuation curve
+            attenuationCtx.strokeStyle = '#f59e0b';
+            attenuationCtx.lineWidth = 3;
+            attenuationCtx.beginPath();
+            
+            for (let i = 0; i <= 200; i++) {
+                const x_pos = (thickness * i) / 200;
+                const I = I0 * Math.exp(-mu * x_pos);
+                const x = margin.left + (chartWidth * x_pos / thickness);
+                const y = margin.top + chartHeight * (1 - I / I0);
+                
+                if (i === 0) {
+                    attenuationCtx.moveTo(x, y);
+                } else {
+                    attenuationCtx.lineTo(x, y);
+                }
+            }
+            attenuationCtx.stroke();
+            
+            // Draw HVL marker
+            if (hvl <= thickness) {
+                const x = margin.left + (chartWidth * hvl / thickness);
+                attenuationCtx.strokeStyle = '#06b6d4';
+                attenuationCtx.lineWidth = 2;
+                attenuationCtx.setLineDash([5, 5]);
+                attenuationCtx.beginPath();
+                attenuationCtx.moveTo(x, margin.top);
+                attenuationCtx.lineTo(x, height - margin.bottom);
+                attenuationCtx.stroke();
+                
+                const y50 = margin.top + chartHeight * 0.5;
+                attenuationCtx.beginPath();
+                attenuationCtx.moveTo(margin.left, y50);
+                attenuationCtx.lineTo(x, y50);
+                attenuationCtx.stroke();
+                attenuationCtx.setLineDash([]);
+                
+                attenuationCtx.fillStyle = '#06b6d4';
+                attenuationCtx.font = '12px JetBrains Mono';
+                attenuationCtx.textAlign = 'left';
+                attenuationCtx.fillText('HVL', x + 5, margin.top + 10);
+            }
+        }
+        
+        // Terminal Velocity Panel
+        const terminalCanvas = document.getElementById('terminal-canvas');
+        const terminalCtx = terminalCanvas.getContext('2d');
+        
+        function updateTerminal() {
+            const mass = parseFloat(document.getElementById('mass-slider').value);
+            const drag = parseFloat(document.getElementById('drag-slider').value);
+            const timeRange = parseFloat(document.getElementById('time-terminal-slider').value);
+            
+            document.getElementById('mass-value').textContent = mass.toFixed(1) + ' kg';
+            document.getElementById('drag-value').textContent = drag.toFixed(1) + ' kg/s';
+            document.getElementById('time-terminal-value').textContent = timeRange + ' s';
+            
+            const vTerm = (mass * g) / drag;
+            const tau = mass / drag;
+            const time63 = tau;
+            const time95 = 3 * tau;
+            
+            document.getElementById('v-term').textContent = vTerm.toFixed(1) + ' m/s';
+            document.getElementById('tau').textContent = tau.toFixed(2) + ' s';
+            document.getElementById('time-63').textContent = time63.toFixed(2) + ' s';
+            document.getElementById('time-95').textContent = time95.toFixed(2) + ' s';
+            
+            drawTerminalChart(vTerm, tau, timeRange);
+        }
+        
+        function drawTerminalChart(vTerm, tau, timeRange) {
+            const width = terminalCanvas.width = terminalCanvas.clientWidth;
+            const height = terminalCanvas.height = terminalCanvas.clientHeight;
+            
+            terminalCtx.clearRect(0, 0, width, height);
+            
+            const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+            
+            // Grid
+            terminalCtx.strokeStyle = 'rgba(6, 182, 212, 0.1)';
+            terminalCtx.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                const y = margin.top + (chartHeight * i / 10);
+                terminalCtx.beginPath();
+                terminalCtx.moveTo(margin.left, y);
+                terminalCtx.lineTo(width - margin.right, y);
+                terminalCtx.stroke();
+            }
+            for (let i = 0; i <= 10; i++) {
+                const x = margin.left + (chartWidth * i / 10);
+                terminalCtx.beginPath();
+                terminalCtx.moveTo(x, margin.top);
+                terminalCtx.lineTo(x, height - margin.bottom);
+                terminalCtx.stroke();
+            }
+            
+            // Axes
+            terminalCtx.strokeStyle = '#06b6d4';
+            terminalCtx.lineWidth = 2;
+            terminalCtx.beginPath();
+            terminalCtx.moveTo(margin.left, margin.top);
+            terminalCtx.lineTo(margin.left, height - margin.bottom);
+            terminalCtx.lineTo(width - margin.right, height - margin.bottom);
+            terminalCtx.stroke();
+            
+            // Labels
+            terminalCtx.fillStyle = '#fef3c7';
+            terminalCtx.font = '14px JetBrains Mono';
+            terminalCtx.textAlign = 'center';
+            terminalCtx.fillText('Time (s)', width / 2, height - 20);
+            
+            terminalCtx.save();
+            terminalCtx.translate(20, height / 2);
+            terminalCtx.rotate(-Math.PI / 2);
+            terminalCtx.fillText('Velocity (m/s)', 0, 0);
+            terminalCtx.restore();
+            
+            // Y-axis labels
+            terminalCtx.textAlign = 'right';
+            terminalCtx.textBaseline = 'middle';
+            const maxV = vTerm * 1.1;
+            for (let i = 0; i <= 5; i++) {
+                const y = margin.top + (chartHeight * (5 - i) / 5);
+                const value = (maxV * i / 5).toFixed(1);
+                terminalCtx.fillText(value, margin.left - 10, y);
+            }
+            
+            // X-axis labels
+            terminalCtx.textAlign = 'center';
+            terminalCtx.textBaseline = 'top';
+            for (let i = 0; i <= 5; i++) {
+                const x = margin.left + (chartWidth * i / 5);
+                const value = (timeRange * i / 5).toFixed(1);
+                terminalCtx.fillText(value, x, height - margin.bottom + 10);
+            }
+            
+            // Draw terminal velocity line
+            const yTerm = margin.top + chartHeight * (1 - vTerm / maxV);
+            terminalCtx.strokeStyle = '#06b6d4';
+            terminalCtx.lineWidth = 2;
+            terminalCtx.setLineDash([5, 5]);
+            terminalCtx.beginPath();
+            terminalCtx.moveTo(margin.left, yTerm);
+            terminalCtx.lineTo(width - margin.right, yTerm);
+            terminalCtx.stroke();
+            terminalCtx.setLineDash([]);
+            
+            terminalCtx.fillStyle = '#06b6d4';
+            terminalCtx.font = '12px JetBrains Mono';
+            terminalCtx.textAlign = 'right';
+            terminalCtx.fillText('v_term', width - margin.right - 10, yTerm - 5);
+            
+            // Draw velocity curve
+            terminalCtx.strokeStyle = '#f59e0b';
+            terminalCtx.lineWidth = 3;
+            terminalCtx.beginPath();
+            
+            for (let i = 0; i <= 200; i++) {
+                const t = (timeRange * i) / 200;
+                const v = vTerm * (1 - Math.exp(-t / tau));
+                const x = margin.left + (chartWidth * t / timeRange);
+                const y = margin.top + chartHeight * (1 - v / maxV);
+                
+                if (i === 0) {
+                    terminalCtx.moveTo(x, y);
+                } else {
+                    terminalCtx.lineTo(x, y);
+                }
+            }
+            terminalCtx.stroke();
+            
+            // Draw tau marker
+            if (tau <= timeRange) {
+                const x = margin.left + (chartWidth * tau / timeRange);
+                const v63 = vTerm * 0.632;
+                const y = margin.top + chartHeight * (1 - v63 / maxV);
+                
+                terminalCtx.strokeStyle = '#06b6d4';
+                terminalCtx.lineWidth = 2;
+                terminalCtx.setLineDash([5, 5]);
+                terminalCtx.beginPath();
+                terminalCtx.moveTo(x, margin.top);
+                terminalCtx.lineTo(x, height - margin.bottom);
+                terminalCtx.stroke();
+                
+                terminalCtx.beginPath();
+                terminalCtx.moveTo(margin.left, y);
+                terminalCtx.lineTo(x, y);
+                terminalCtx.stroke();
+                terminalCtx.setLineDash([]);
+                
+                terminalCtx.fillStyle = '#06b6d4';
+                terminalCtx.font = '12px JetBrains Mono';
+                terminalCtx.textAlign = 'left';
+                terminalCtx.fillText('τ', x + 5, margin.top + 10);
+            }
+        }
+        
+        // Boltzmann Distribution Panel
+        const boltzmannCanvas = document.getElementById('boltzmann-canvas');
+        const boltzmannCtx = boltzmannCanvas.getContext('2d');
+        
+        function updateBoltzmann() {
+            const temp = parseFloat(document.getElementById('temp-slider').value);
+            const energyRange = parseFloat(document.getElementById('energy-range-slider').value);
+            const mass = parseFloat(document.getElementById('particle-select').value) * u;
+            
+            document.getElementById('temp-value').textContent = temp + ' K';
+            document.getElementById('energy-range-value').textContent = energyRange.toFixed(1) + ' kT';
+            
+            const particleNames = {
+                2: 'H₂', 4: 'He', 28: 'N₂', 32: 'O₂', 40: 'Ar'
+            };
+            const massAMU = parseFloat(document.getElementById('particle-select').value);
+            document.getElementById('particle-type-value').textContent = particleNames[massAMU];
+            
+            const kT = k_B * temp;
+            
+            // Most probable speed: sqrt(2kT/m)
+            const vMode = Math.sqrt(2 * kT / mass);
+            
+            // Mean speed: sqrt(8kT/πm)
+            const vMean = Math.sqrt(8 * kT / (Math.PI * mass));
+            
+            // RMS speed: sqrt(3kT/m)
+            const vRMS = Math.sqrt(3 * kT / mass);
+            
+            document.getElementById('v-mode').textContent = vMode.toFixed(0) + ' m/s';
+            document.getElementById('v-mean').textContent = vMean.toFixed(0) + ' m/s';
+            document.getElementById('v-rms').textContent = vRMS.toFixed(0) + ' m/s';
+            document.getElementById('kt-value').textContent = (kT * 1e21).toFixed(2);
+            
+            drawBoltzmannChart(temp, energyRange, mass, vMode, vMean, vRMS, kT);
+        }
+        
+        function drawBoltzmannChart(temp, energyRange, mass, vMode, vMean, vRMS, kT) {
+            const width = boltzmannCanvas.width = boltzmannCanvas.clientWidth;
+            const height = boltzmannCanvas.height = boltzmannCanvas.clientHeight;
+            
+            boltzmannCtx.clearRect(0, 0, width, height);
+            
+            const margin = { top: 40, right: 40, bottom: 60, left: 80 };
+            const chartWidth = width - margin.left - margin.right;
+            const chartHeight = height - margin.top - margin.bottom;
+            
+            // Grid
+            boltzmannCtx.strokeStyle = 'rgba(6, 182, 212, 0.1)';
+            boltzmannCtx.lineWidth = 1;
+            for (let i = 0; i <= 10; i++) {
+                const y = margin.top + (chartHeight * i / 10);
+                boltzmannCtx.beginPath();
+                boltzmannCtx.moveTo(margin.left, y);
+                boltzmannCtx.lineTo(width - margin.right, y);
+                boltzmannCtx.stroke();
+            }
+            for (let i = 0; i <= 10; i++) {
+                const x = margin.left + (chartWidth * i / 10);
+                boltzmannCtx.beginPath();
+                boltzmannCtx.moveTo(x, margin.top);
+                boltzmannCtx.lineTo(x, height - margin.bottom);
+                boltzmannCtx.stroke();
+            }
+            
+            // Axes
+            boltzmannCtx.strokeStyle = '#06b6d4';
+            boltzmannCtx.lineWidth = 2;
+            boltzmannCtx.beginPath();
+            boltzmannCtx.moveTo(margin.left, margin.top);
+            boltzmannCtx.lineTo(margin.left, height - margin.bottom);
+            boltzmannCtx.lineTo(width - margin.right, height - margin.bottom);
+            boltzmannCtx.stroke();
+            
+            // Labels
+            boltzmannCtx.fillStyle = '#fef3c7';
+            boltzmannCtx.font = '14px JetBrains Mono';
+            boltzmannCtx.textAlign = 'center';
+            boltzmannCtx.fillText('Speed (m/s)', width / 2, height - 20);
+            
+            boltzmannCtx.save();
+            boltzmannCtx.translate(20, height / 2);
+            boltzmannCtx.rotate(-Math.PI / 2);
+            boltzmannCtx.fillText('Probability Density', 0, 0);
+            boltzmannCtx.restore();
+            
+            // Calculate distribution
+            const vMax = vRMS * 2.5;
+            const points = [];
+            let maxP = 0;
+            
+            for (let i = 0; i <= 200; i++) {
+                const v = (vMax * i) / 200;
+                // Maxwell-Boltzmann: P(v) ∝ v² * exp(-mv²/2kT)
+                const E = 0.5 * mass * v * v;
+                const P = v * v * Math.exp(-E / kT);
+                points.push({ v, P });
+                if (P > maxP) maxP = P;
+            }
+            
+            // Normalize
+            points.forEach(p => p.P /= maxP);
+            
+            // X-axis labels
+            boltzmannCtx.textAlign = 'center';
+            boltzmannCtx.textBaseline = 'top';
+            boltzmannCtx.fillStyle = '#fef3c7';
+            for (let i = 0; i <= 5; i++) {
+                const x = margin.left + (chartWidth * i / 5);
+                const value = (vMax * i / 5).toFixed(0);
+                boltzmannCtx.fillText(value, x, height - margin.bottom + 10);
+            }
+            
+            // Y-axis labels
+            boltzmannCtx.textAlign = 'right';
+            boltzmannCtx.textBaseline = 'middle';
+            for (let i = 0; i <= 5; i++) {
+                const y = margin.top + (chartHeight * (5 - i) / 5);
+                const value = (i / 5).toFixed(1);
+                boltzmannCtx.fillText(value, margin.left - 10, y);
+            }
+            
+            // Draw distribution curve
+            boltzmannCtx.strokeStyle = '#f59e0b';
+            boltzmannCtx.lineWidth = 3;
+            boltzmannCtx.beginPath();
+            
+            points.forEach((p, i) => {
+                const x = margin.left + (chartWidth * p.v / vMax);
+                const y = margin.top + chartHeight * (1 - p.P);
+                
+                if (i === 0) {
+                    boltzmannCtx.moveTo(x, y);
+                } else {
+                    boltzmannCtx.lineTo(x, y);
+                }
+            });
+            boltzmannCtx.stroke();
+            
+            // Draw characteristic speeds
+            const speeds = [
+                { v: vMode, label: 'v_mode', color: '#06b6d4' },
+                { v: vMean, label: 'v_mean', color: '#10b981' },
+                { v: vRMS, label: 'v_rms', color: '#8b5cf6' }
+            ];
+            
+            speeds.forEach((s, idx) => {
+                if (s.v <= vMax) {
+                    const x = margin.left + (chartWidth * s.v / vMax);
+                    boltzmannCtx.strokeStyle = s.color;
+                    boltzmannCtx.lineWidth = 2;
+                    boltzmannCtx.setLineDash([5, 5]);
+                    boltzmannCtx.beginPath();
+                    boltzmannCtx.moveTo(x, margin.top);
+                    boltzmannCtx.lineTo(x, height - margin.bottom);
+                    boltzmannCtx.stroke();
+                    boltzmannCtx.setLineDash([]);
+                    
+                    boltzmannCtx.fillStyle = s.color;
+                    boltzmannCtx.font = '11px JetBrains Mono';
+                    boltzmannCtx.textAlign = 'left';
+                    boltzmannCtx.fillText(s.label, x + 3, margin.top + 15 + idx * 15);
+                }
+            });
+        }
+        
+        // Initialize all
+        function updateAllCharts() {
+            updateDecay();
+            updateAttenuation();
+            updateTerminal();
+            updateBoltzmann();
+        }
+        
+        // Event listeners
+        document.getElementById('n0-slider').addEventListener('input', updateDecay);
+        document.getElementById('lambda-slider').addEventListener('input', updateDecay);
+        document.getElementById('time-range-slider').addEventListener('input', updateDecay);
+        
+        document.getElementById('i0-slider').addEventListener('input', updateAttenuation);
+        document.getElementById('mu-slider').addEventListener('input', updateAttenuation);
+        document.getElementById('thickness-slider').addEventListener('input', updateAttenuation);
+        
+        document.getElementById('mass-slider').addEventListener('input', updateTerminal);
+        document.getElementById('drag-slider').addEventListener('input', updateTerminal);
+        document.getElementById('time-terminal-slider').addEventListener('input', updateTerminal);
+        
+        document.getElementById('temp-slider').addEventListener('input', updateBoltzmann);
+        document.getElementById('energy-range-slider').addEventListener('input', updateBoltzmann);
+        document.getElementById('particle-select').addEventListener('change', updateBoltzmann);
+        
+        // Initial render
+        updateAllCharts();
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            updateAllCharts();
+        });
+    </script>
+</body>
+</html>
